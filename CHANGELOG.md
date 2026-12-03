@@ -2,6 +2,12 @@
 
 Project log: what was done, what was tried and abandoned, and why.
 
+## 2026-12-02 (a) — **Visit log, past week (Marcus: "evaluate the last week of usage"): 2 browser visits from 11-25 19:05 to 12-02 19:05 EST, both on 11-30 and both on the Keeling tab only, with no control changed: 23:30 desktop 206 s and 23:44 desktop 20 s. No problem-looking line.**
+
+- **Log** (`read_visit_log.R` at 00:05 UTC 12-03; data in `~/ccx_frozen/usage_logs/rev_01a1e15d_read_20261202/`, not committed): revision `01a1e15d`'s channel is 1,535 lines and the two pages overlap, so all of it was read, 11-15 17:39 to 12-02 02:24 EST. At ~250 lines a week the channel passes the two-page limit (3,000) in about three months; after that its middle cannot be read, so the dated copies are the record.
+- **The week:** 7 container loads, 47 container-minutes (each load up ~6 min), 5 first page draws, 3 with no session within 2 min (11-26 22:42, 11-29 23:57, 12-02 02:18). Both visits arrived while the app was asleep (referrer the app's own host), 14 min apart; the log cannot say whether they are one person. The host moved to Connect 2026.11.1; no effect seen.
+- **The revision so far** (17 days): 8 browser visits. One changed controls (11-15 18:00, a Build-your-own run, 10 min after the live checks). The logger records changes on this revision (that visit and 9 headless check sessions), so the zero counts are measured. By period: 7 visits 11-11 to 11-15 (the previous revision), 5 from 11-15 to 11-21, 1 from 11-21 to 11-25 (11-23 02:12, 16 s), 2 this week.
+
 ## 2026-11-21 (a) — **Visit log, past three days (Marcus: "Evaluate usage over the past three days"): 2 browser visits from 11-18 13:05 to 11-21 13:05 EST, neither changing a control. 11-19 09:03 a phone, 35 s on the Keeling tab, from carbotope.org; 11-21 09:06 a desktop tab on the Keeling tab that closed at the 20-minute connection timeout (1,219 s), so it was most likely left open untouched.**
 
 - **Log** (`read_visit_log.R` at 18:05 UTC; data in `~/ccx_frozen/usage_logs/rev_01a1e15d_read_20261121/`, not committed): revision `01a1e15d`'s channel is 1,136 lines, all of it read, 11-15 17:39 to 11-21 09:32 EST; nothing after 09:32.
