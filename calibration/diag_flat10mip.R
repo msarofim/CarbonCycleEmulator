@@ -14,6 +14,10 @@
 #                   of -0.2 PgC/yr ... such that net-zero emissions are achieved in year 150 and a negative flux
 #                   of -10 PgC/yr is achieved in year 200" (2.1.3); held at -10 until cumulative emissions are
 #                   zero (year 300), then zero.
+#   cdr200          MARCUS'S VARIANT (2026-12-11, second request: "more interesting if the 2nd scenario returned to
+#                   zero emissions at the year 200, so it would then have equal cumulative carbon to the 1st
+#                   scenario"): cdr's ramp to year FM_CDR200_STOP_YR, then zero. Cumulative emissions equal zec's
+#                   (1000 GtC) at every t >= 200. Not part of the published protocol.
 # ANNUAL DISCRETIZATION (stated, not in the paper): year n (n = 0, 1, ...; year n runs from t = n to n + 1) carries
 # the ramp's value at its MIDPOINT, 10 - 0.2 (n + 0.5 - 100). The ramp's 100 annual values then sum to exactly zero,
 # so cumulative emissions are 1000 GtC at t = 100, 1250 at t = 150 and 1000 again at t = 200 (gate G4).
@@ -32,8 +36,9 @@
 #     "foss" note), which is not what direct air capture removes. Carbon and temperature are unaffected.
 # OUTPUT TIME CONVENTION: "year n" in the CSV is the ANNUAL MEAN over t in [n, n + 1), plotted at n + 0.5.
 # GATES (hard stops): G1 control drift (DESIGN sec. 6, 1e-10 relative); G2 carbon conservation in every arm
-# (1e-10 relative to the total inventory); G3 causality: zec and cdr equal flat10 before year FM_BRANCH_YR to
-# FM_CAUSAL_TOL_PPM; G4 the emission tables carry the protocol's cumulative totals; G5 every climate loop converged.
+# (1e-10 relative to the total inventory); G3 causality: zec, cdr and cdr200 equal flat10 before year FM_BRANCH_YR,
+# and cdr200 equals cdr before FM_CDR200_STOP_YR, to FM_CAUSAL_TOL_PPM; G4 the emission tables carry the protocol's
+# cumulative totals (and cdr200 equals zec's at every t >= 200); G5 every climate loop converged.
 # No RNG. Run from the repo root:   Rscript calibration/diag_flat10mip.R
 t_start <- Sys.time()
 ROOT <- normalizePath(getwd())
@@ -54,6 +59,9 @@ FM_CDR_ZERO_YR  <- 300L    # cumulative emissions back to zero; emissions zero a
 FM_RUN_YEARS    <- 320L    # zec "left to evolve for 220 years" after the branch (sec. 2.1.2)
 FM_FLAT_YEARS   <- 150L    # esm-flat10 itself, the length the paper's ensemble used (sec. 2.1.1)
 FM_COMPARE_YR   <- 200L    # cumulative emissions equal in zec and cdr (t = 200)
+FM_CDR200_STOP_YR <- 200L  # cdr200: emissions zero from here (Marcus's variant)
+FM_POST_WIN     <- c(239L, 259L)   # cdr200 vs zec, years 240-260 counted from 1: 50 yr after cumulative emissions
+                                   # re-equalise, the analog of ZEC50's window (years 140-160, 50 yr after the branch)
 FM_START_YEAR   <- 1750L   # calendar label of t = 0: the spin-up's own year (labels only; nothing time-varying is left)
 FM_NH_SHARE     <- 0.5     # globally homogeneous flux over two equal-area boxes
 # The coupled loop's tolerance, 100x tighter than the app's CLIM_TOL (1e-4 K). MEASURED 2026-12-11: at CLIM_TOL the
@@ -86,19 +94,29 @@ fm_emissions <- function(arm, n_years) {
     flat10  = rep(FM_RATE_GTC, length(n)),
     zec     = ifelse(n < FM_BRANCH_YR, FM_RATE_GTC, 0),
     cdr     = ifelse(n < FM_BRANCH_YR, FM_RATE_GTC,
-              ifelse(n < FM_CDR_ZERO_YR, pmax(FM_CDR_FLOOR, FM_RATE_GTC + FM_CDR_SLOPE * (n + 0.5 - FM_BRANCH_YR)), 0)))
+              ifelse(n < FM_CDR_ZERO_YR, pmax(FM_CDR_FLOOR, FM_RATE_GTC + FM_CDR_SLOPE * (n + 0.5 - FM_BRANCH_YR)), 0)),
+    cdr200  = ifelse(n < FM_BRANCH_YR, FM_RATE_GTC,
+              ifelse(n < FM_CDR200_STOP_YR, pmax(FM_CDR_FLOOR, FM_RATE_GTC + FM_CDR_SLOPE * (n + 0.5 - FM_BRANCH_YR)), 0)))
 }
-ARM_YEARS <- c(control = FM_RUN_YEARS, flat10 = FM_FLAT_YEARS, zec = FM_RUN_YEARS, cdr = FM_RUN_YEARS)
+ARM_YEARS <- c(control = FM_RUN_YEARS, flat10 = FM_FLAT_YEARS, zec = FM_RUN_YEARS, cdr = FM_RUN_YEARS,
+               cdr200 = FM_RUN_YEARS)
 
 # G4: the protocol's cumulative totals (exact sums of the annual values)
 cum_at <- function(e, t) sum(e[seq_len(t)])
 e_cdr <- fm_emissions("cdr", FM_RUN_YEARS); e_zec <- fm_emissions("zec", FM_RUN_YEARS)
+e_c2 <- fm_emissions("cdr200", FM_RUN_YEARS)
 g4 <- c(zec_100 = cum_at(e_zec, 100) - 1000, zec_200 = cum_at(e_zec, 200) - 1000, cdr_150 = cum_at(e_cdr, 150) - 1250,
         cdr_200 = cum_at(e_cdr, 200) - 1000, cdr_300 = cum_at(e_cdr, 300), cdr_netzero = e_cdr[150] - 0.1,
-        cdr_floor = e_cdr[201] - FM_CDR_FLOOR)
+        cdr_floor = e_cdr[201] - FM_CDR_FLOOR,
+        cdr200_150 = cum_at(e_c2, 150) - 1250, cdr200_200 = cum_at(e_c2, 200) - 1000,
+        cdr200_eq_zec_after_200 = max(abs(cumsum(e_c2) - cumsum(e_zec))[FM_CDR200_STOP_YR:FM_RUN_YEARS]),
+        cdr200_eq_cdr_before_200 = max(abs(e_c2 - e_cdr)[seq_len(FM_CDR200_STOP_YR)]),
+        cdr200_zero_after = max(abs(e_c2[-seq_len(FM_CDR200_STOP_YR)])))
 if (max(abs(g4)) > 1e-9) stop("G4 FAIL: cumulative emissions off protocol: ", paste(names(g4), signif(g4, 3), collapse = "; "))
 cat(sprintf("G4 cumulative emissions: zec %g at t=100; cdr %g at 150, %g at 200, %g at 300 (max |error| %.1e)\n",
             cum_at(e_zec, 100), cum_at(e_cdr, 150), cum_at(e_cdr, 200), cum_at(e_cdr, 300), max(abs(g4))))
+cat(sprintf("G4 cdr200: %g at 150, %g at 200, %g at %d; equal to zec's at every t >= %d\n",
+            cum_at(e_c2, 150), cum_at(e_c2, 200), cum_at(e_c2, FM_RUN_YEARS), FM_RUN_YEARS, FM_CDR200_STOP_YR))
 
 # ---- the quiet preindustrial forcing table ----
 p <- APP_SPIN$params
@@ -174,16 +192,21 @@ run_arm <- function(arm) {
   out
 }
 
-arms <- lapply(c(flat10 = "flat10", zec = "zec", cdr = "cdr"), run_arm)
+arms <- lapply(c(flat10 = "flat10", zec = "zec", cdr = "cdr", cdr200 = "cdr200"), run_arm)
 # G5: every loop converged
 nc <- names(arms)[!vapply(arms, function(a) isTRUE(as.logical(attr(a, "gates")[["converged"]])), logical(1))]
 if (length(nc)) stop("G5 FAIL: climate loop did not converge for ", paste(nc, collapse = ", "))
 # G3: causality -- zec and cdr equal flat10 (monthly global CO2) before the branch
-pre_m <- function(a) { m <- attr(a, "monthly"); m$co2[m$t < FM_START_YEAR + FM_BRANCH_YR] }
-g3 <- max(abs(pre_m(arms$zec) - pre_m(arms$flat10)), abs(pre_m(arms$cdr) - pre_m(arms$flat10)))
+pre_m <- function(a, y = FM_BRANCH_YR) { m <- attr(a, "monthly"); m$co2[m$t < FM_START_YEAR + y] }
+g3 <- max(abs(pre_m(arms$zec) - pre_m(arms$flat10)), abs(pre_m(arms$cdr) - pre_m(arms$flat10)),
+          abs(pre_m(arms$cdr200) - pre_m(arms$flat10)))
 if (!(g3 <= FM_CAUSAL_TOL_PPM)) stop(sprintf("G3 FAIL: arms differ before t = %d by %.2e ppm", FM_BRANCH_YR, g3))
-cat(sprintf("G3 causality: zec and cdr equal flat10 before t = %d to %.1e ppm (bound %.0e); G5 all loops converged\n",
-            FM_BRANCH_YR, g3, FM_CAUSAL_TOL_PPM))
+g3b <- max(abs(pre_m(arms$cdr200, FM_CDR200_STOP_YR) - pre_m(arms$cdr, FM_CDR200_STOP_YR)))
+if (!(g3b <= FM_CAUSAL_TOL_PPM)) stop(sprintf("G3 FAIL: cdr200 differs from cdr before t = %d by %.2e ppm",
+                                              FM_CDR200_STOP_YR, g3b))
+cat(sprintf(paste0("G3 causality: zec, cdr, cdr200 equal flat10 before t = %d to %.1e ppm; cdr200 equals cdr before ",
+                   "t = %d to %.1e ppm (bound %.0e); G5 all loops converged\n"),
+            FM_BRANCH_YR, g3, FM_CDR200_STOP_YR, g3b, FM_CAUSAL_TOL_PPM))
 
 res <- do.call(rbind, arms)
 rownames(res) <- NULL
@@ -203,8 +226,8 @@ for (a in unique(res$arm)) {
 # ---- headline readouts ----
 at <- function(arm, y, col) res[[col]][res$arm == arm & res$year == y]
 # crossing: first annual-mean year after the branch at which cdr < zec, interpolated linearly between year midpoints
-crossing <- function(col) {
-  z <- res[res$arm == "zec", ]; c <- res[res$arm == "cdr", ]
+crossing <- function(col, arm = "cdr") {
+  z <- res[res$arm == "zec", ]; c <- res[res$arm == arm, ]
   d <- c[[col]] - z[[col]]; k <- which(z$year > FM_BRANCH_YR + 1L & d < 0)[1]
   if (is.na(k)) return(NA_real_)
   (z$year[k - 1] + 0.5) + d[k - 1] / (d[k - 1] - d[k])
@@ -231,6 +254,18 @@ T_branch <- mean(f10$gmst[f10$year >= 90 & f10$year <= 109])
 cat(sprintf("ZEC50 (zec years 140-160 minus T100yr) %+.3f K; ZEC90 (180-200) %+.3f K\n",
             mean(zec$gmst[zec$year >= 139 & zec$year <= 159]) - T_branch,
             mean(zec$gmst[zec$year >= 179 & zec$year <= 199]) - T_branch))
+
+cat(sprintf("\n=== cdr200 (Marcus's variant: the ramp, then zero from t = %d; cumulative = zec's from then on) ===\n",
+            FM_CDR200_STOP_YR))
+for (y in c(199L, 209L, 229L, 249L, 279L, 319L)) {
+  cat(sprintf("  year %3d | cum emis zec %5.0f cdr200 %5.0f GtC | CO2 cdr200-zec %+6.1f ppm | GMST cdr200-zec %+.3f K\n",
+              y, at("zec", y, "cum_emis_GtC"), at("cdr200", y, "cum_emis_GtC"),
+              at("cdr200", y, "co2_ppm") - at("zec", y, "co2_ppm"), at("cdr200", y, "gmst") - at("zec", y, "gmst")))
+}
+c2 <- res[res$arm == "cdr200", ]; w <- c2$year >= FM_POST_WIN[1] & c2$year <= FM_POST_WIN[2]
+cat(sprintf("cdr200 falls below zec: CO2 at t = %.1f, GMST at t = %.1f; years %d-%d (counted from 1) mean difference: CO2 %+.1f ppm, GMST %+.3f K\n",
+            crossing("co2_ppm", "cdr200"), crossing("gmst", "cdr200"), FM_POST_WIN[1] + 1L, FM_POST_WIN[2] + 1L,
+            mean(c2$co2_ppm[w] - zec$co2_ppm[w]), mean(c2$gmst[w] - zec$gmst[w])))
 
 res$provenance <- sprintf(paste0("%s @ %s%s; CCX canonical %s (%s), central parameter set; %s; CO2-only, NH share %.2f, ",
                                  "no LUC/ENSO/AOD/Ndep/bomb; climate module %s (FaIR 2.2.4 calib 1.6.0 fit), CO2 ERF vs control; ",
