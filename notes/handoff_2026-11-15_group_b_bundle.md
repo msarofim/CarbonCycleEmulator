@@ -1,5 +1,7 @@
 # Handoff 2026-11-15: group B is built; two answers from Marcus, then bundle and deploy
 
+**Superseded 2026-12-11 by `notes/handoff_2026-12-11_carbotope_live_usage_january.md`** (group B live, usage reads, January plan).
+
 Supersedes `notes/handoff_2026-11-15_group_b_build.md` (the build plan). Read with `CLAUDE.md`, `~/.claude/CLAUDE.md`
 (word-choice rules apply to every string a reader sees), CHANGELOG 2026-11-15 (c), (d), (e), and
 `notes/drafts_2026-11-15_group_b.md` (the drafts and his answers). Batch A's handoff
