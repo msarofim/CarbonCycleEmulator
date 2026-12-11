@@ -1,11 +1,13 @@
-calibration/diag_flat10mip.R | commit 2f5e857b | canonical hilda31fl (refit_20261023_hilda31fl_flask_hilda_csl3v0kaidgbemwtcf) | 2026-12-11 14:58
+calibration/diag_flat10mip.R | commit f4114140 | canonical hilda31fl (refit_20261023_hilda31fl_flask_hilda_csl3v0kaidgbemwtcf) | 2026-12-11 15:54
 protocol Sanderson et al. 2025, GMD 18, 5699 (flat10MIP): 10 GtC/yr to t = 100; zec 0 after; cdr ramp -0.2 GtC/yr/yr to -10, zero from t = 300; NH share 0.50
 G4 cumulative emissions: zec 1000 at t=100; cdr 1250 at 150, 1000 at 200, -1.13687e-13 at 300 (max |error| 2.3e-13)
+G4 cdr200: 1250 at 150, 1000 at 200, 1000 at 320; equal to zec's at every t >= 200
 G1 control: annual-mean CO2 276.8800 ppm, max relative drift 7.2e-11 over 320 yr (bound 1e-10)
   flat10  150 yr | climate loop 6 passes, last |dT| 3.9e-08 K | G2 conservation 1.6e-15 relative
   zec     320 yr | climate loop 6 passes, last |dT| 3.6e-07 K | G2 conservation 9.1e-16 relative
   cdr     320 yr | climate loop 6 passes, last |dT| 4.9e-07 K | G2 conservation 3.3e-15 relative
-G3 causality: zec and cdr equal flat10 before t = 100 to 0.0e+00 ppm (bound 1e-06); G5 all loops converged
+  cdr200  320 yr | climate loop 6 passes, last |dT| 3.8e-07 K | G2 conservation 4.9e-15 relative
+G3 causality: zec, cdr, cdr200 equal flat10 before t = 100 to 0.0e+00 ppm; cdr200 equals cdr before t = 200 to 0.0e+00 ppm (bound 1e-06); G5 all loops converged
 NOTE: cdr leaves the 278-1797 ppm CO2->forcing fit range (forcing extrapolated): below in years 255-319 (min 212 ppm) 
 
 === annual means (year n = mean over t in [n, n+1)) ===
@@ -21,4 +23,13 @@ cdr falls below zec: CO2 at t = 190.4, GMST at t = 199.5 (cumulative emissions e
 cdr peak: CO2 492.5 ppm in year 129; GMST 1.791 K in year 149 (net zero at t = 150)
 flat10: T100yr (years 91-110, sec. 3) 1.457 K; airborne fraction at t = 100 0.405
 ZEC50 (zec years 140-160 minus T100yr) -0.024 K; ZEC90 (180-200) -0.037 K
+
+=== cdr200 (Marcus's variant: the ramp, then zero from t = 200; cumulative = zec's from then on) ===
+  year 199 | cum emis zec  1000 cdr200  1000 GtC | CO2 cdr200-zec  -21.5 ppm | GMST cdr200-zec -0.000 K
+  year 209 | cum emis zec  1000 cdr200  1000 GtC | CO2 cdr200-zec  -13.4 ppm | GMST cdr200-zec -0.019 K
+  year 229 | cum emis zec  1000 cdr200  1000 GtC | CO2 cdr200-zec   -7.7 ppm | GMST cdr200-zec -0.007 K
+  year 249 | cum emis zec  1000 cdr200  1000 GtC | CO2 cdr200-zec   -5.8 ppm | GMST cdr200-zec -0.001 K
+  year 279 | cum emis zec  1000 cdr200  1000 GtC | CO2 cdr200-zec   -4.5 ppm | GMST cdr200-zec -0.001 K
+  year 319 | cum emis zec  1000 cdr200  1000 GtC | CO2 cdr200-zec   -3.5 ppm | GMST cdr200-zec -0.004 K
+cdr200 falls below zec: CO2 at t = 190.4, GMST at t = 199.5; years 240-260 (counted from 1) mean difference: CO2 -5.9 ppm, GMST -0.002 K
 gates G1-G5 passed; wrote outputs/diagnostics/flat10mip_20261211/ccx_hilda31fl_flat10mip.csv | 0.1 min

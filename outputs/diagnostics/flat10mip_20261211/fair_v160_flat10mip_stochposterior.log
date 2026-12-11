@@ -1,9 +1,9 @@
-FaIRtoFrEDI/scripts/run_fair_flat10mip_for_ccx.py @ ddb37d5; FaIR 2.2.4 (fair 2.2.4, calib 1.6.0), 841 configs; stochastic posterior; Sanderson et al. 2025, GMD 18, 5699 (flat10MIP); 2026-12-11 14:58
+FaIRtoFrEDI/scripts/run_fair_flat10mip_for_ccx.py @ 9be5a36; FaIR 2.2.4 (fair 2.2.4, calib 1.6.0), 841 configs; stochastic posterior; Sanderson et al. 2025, GMD 18, 5699 (flat10MIP); 2026-12-11 15:53
 stochastic_run in force: [True]
 G1 control: max |CO2 - baseline| 0.0e+00 ppm; max |ERF| of every species but Ozone 0.0e+00; Ozone (EESC baseline rounding) 2.2e-02 W/m2; max |T| 5.9e-01 K
 G2 emissions: cumulative CO2 FFI on protocol (max error 1.6e-12 GtC); AFOLU 0; other species at baseline
-G3 causality: zec and cdr equal flat10 bit-identically at every timebound <= 100
-G4 FaIR cumulative_emissions at t = 200: zec = cdr = 1000 GtC to 1.3e-12
+G3 causality: zec, cdr, cdr200 equal flat10 bit-identically at every timebound <= 100; cdr200 equals cdr at every timebound <= 200
+G4 FaIR cumulative_emissions at t = 200: zec = cdr = cdr200 = 1000 GtC, and zec = cdr200 at t = 320, to 1.3e-12
 
 median [p5, p95] over 841 configs (paired against the control):
   flat10 T100yr 1.416 [1.046, 2.019] K; airborne fraction at t = 100 0.407 [0.391, 0.431]
@@ -18,4 +18,12 @@ median [p5, p95] over 841 configs (paired against the control):
   cdr falls below zec, GMST: t = 199.506 [195.939, 205.469] (841 of 841 configs cross in the run; 478 before t = 200)
   cdr peak-warming year 148.000 [138.000, 163.000] (net zero at t = 150)
   corr(ZEC50, cdr-zec GMST at year 199) = 0.928
-gates G1-G4 passed; wrote fair_v160_flat10mip_stochposterior_summary.csv, fair_v160_flat10mip_stochposterior_percfg.csv | 31 s
+cdr200 (Marcus's variant: the ramp, then zero from t = 200; cumulative = zec's from then on):
+  year 209: cdr200-zec dCO2 -10.743 [-13.285, -9.325] ppm; GMST -0.011 [-0.051, 0.065] K
+  year 229: cdr200-zec dCO2 -5.254 [-7.321, -3.734] ppm; GMST 0.004 [-0.029, 0.065] K
+  year 249: cdr200-zec dCO2 -3.190 [-5.467, -1.736] ppm; GMST 0.010 [-0.020, 0.063] K
+  year 279: cdr200-zec dCO2 -2.044 [-3.812, -0.585] ppm; GMST 0.012 [-0.013, 0.055] K
+  year 319: cdr200-zec dCO2 -1.492 [-2.462, 0.055] ppm; GMST 0.010 [-0.009, 0.046] K
+  years 240-260 (counted from 1): cdr200-zec dCO2 -3.236 [-5.486, -1.798] ppm; GMST 0.010 [-0.020, 0.062] K (268 of 841 configs below zec)
+  corr(ZEC50, cdr200-zec GMST years 240-260 (counted from 1)) = 0.876
+gates G1-G4 passed; wrote fair_v160_flat10mip_stochposterior_summary.csv, fair_v160_flat10mip_stochposterior_percfg.csv | 41 s

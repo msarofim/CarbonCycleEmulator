@@ -1,5 +1,9 @@
 # flat10MIP zero-emissions vs negative-emissions branches: CarboTope and FaIR, 2026-12-11
 
+Two ramp scenarios are compared with the zero-emissions branch: the protocol's esm-flat10-cdr, and a variant Marcus
+asked for the same day that returns to zero emissions at year 200 (cdr200, section below). Figures:
+`fig_flat10mip_cdr200_carbotope_vs_fair.png` (the variant) and `fig_flat10mip_cdr_carbotope_vs_fair.png` (the protocol).
+
 The question (Marcus): can CarboTope produce the flat10MIP results, with constant emissions for 100 years followed by
 zero emissions (esm-flat10-zec), compared with the same 100 years followed by emissions that ramp down and turn
 negative so that cumulative emissions are equal again at year 200 (esm-flat10-cdr)? Does the second path drop below
@@ -39,6 +43,40 @@ crossing depends on whether warming declines (negative ZEC) or rises (positive Z
 reports a related result across ESMs: ZEC50 and the temperature at 1000 GtC on the cdr branch are highly correlated
 (sec. 3.2.3).
 
+## Variant: ramp to year 200, then zero (cdr200)
+
+Marcus: the comparison "would have been more interesting if the 2nd scenario returned to zero emissions at the year
+200, so it would then have equal cumulative carbon to the 1st scenario". cdr200 follows the cdr ramp to year 200 and
+is zero after, so cumulative emissions are 1000 GtC in both scenarios from year 200 on. It is not part of the published
+protocol. Before year 200 it is identical to cdr (gate G3), so the crossing years above apply unchanged.
+
+| cdr200 minus zec | CarboTope | FaIR, median [5-95 %] | Linear Joos-IRF estimate |
+|---|---|---|---|
+| CO2, year 209 (ppm) | -13.4 | -10.7 [-13.4, -9.31] | -18.4 |
+| CO2, year 249 (ppm) | -5.8 | -3.19 [-5.47, -1.74] | -8.2 |
+| CO2, year 319 (ppm) | -3.5 | -1.50 [-2.46, 0.045] | -3.6 |
+| Warming, years 240-260 mean (°C) | -0.0015 | +0.0097 [-0.020, 0.063] | |
+| Warming, year 319 (°C) | -0.0037 | +0.0099 [-0.0090, 0.047] | |
+
+Year 249 and 319 are annual means counted from 0; "years 240-260" counts from 1 (years 239-259 in the CSVs), 50 years
+after cumulative emissions become equal, the analog of the ZEC50 window.
+
+- CO2 stays below the zero-emissions path after year 200 in both models, and the gap shrinks with time. The linear
+  impulse-response estimate gives the same sign and a similar decay. FaIR closes the gap faster than the linear
+  estimate (about 40 % of it at years 249 and 319, against 66 % at year 199). My guess is FaIR's state-dependent
+  uptake, which weakens the sinks in the scenario whose ocean and land hold more carbon; not tested.
+- After year 200 CO2 in cdr200 rises for about 20 years (CarboTope from 109 to 116 ppm above preindustrial, peaking
+  in year 220; FaIR median from 121 to 128 ppm, year 223), as the ocean and land release carbon to an atmosphere
+  below their equilibrium with it. In CarboTope the extra land carbon is mostly returned by year 249 (+24.7 GtC at
+  year 199, +2.0 at 249), while the ocean keeps more of its excess (+26.2, then +10.4).
+- Temperature: cdr200 is cooler than zec for the first years after 200 (by up to 0.020 °C in CarboTope, year 205;
+  0.015 °C in the FaIR median, year 203). Later the FaIR median is 0.01 °C warmer than zec, from year 223 on, and
+  CarboTope stays 0.001-0.004 °C cooler. Both are small against FaIR's spread. Across FaIR configurations the
+  years-240-260 difference again follows ZEC50 (r = 0.88; 269 of 841 below zero), and CarboTope's point lies inside
+  the FaIR cloud (panel f).
+- cdr200's CO2 stays inside CarboTope's CO2-to-forcing fit range (minimum 278.9 ppm), so the extrapolation caveat
+  below applies only to cdr.
+
 ## Comparison with the paper (sec. 3, 3.1)
 
 - T100yr: ESMs 1.1-2.4 K; FaIR in the paper (an AR6 ensemble) 1.1-2.1 K (10th-90th percentile). Both models here fall
@@ -66,10 +104,11 @@ reports a related result across ESMs: ZEC50 and the temperature at 1000 GtC on t
 | File | What |
 |---|---|
 | `ccx_hilda31fl_flat10mip.csv` / `.log` | CarboTope, annual means per arm: emissions, CO2, atmosphere / ocean / land carbon change, CO2 forcing, warming |
-| `fair_v160_flat10mip_stochoff_summary.csv` | FaIR median, mean, 5th and 95th percentiles per arm, year and variable, including cdr minus zec |
-| `fair_v160_flat10mip_stochoff_percfg.csv` | FaIR per configuration: T100yr, airborne fraction, ZEC50, ZEC90, peak years, crossing years, year-199 differences, seed |
-| `fair_v160_flat10mip_stochposterior_*` | The same with the posterior's stochastic setting |
-| `fig_flat10mip_carbotope_vs_fair.png` | The six-panel comparison |
+| `fair_v160_flat10mip_stochoff_summary.csv` | FaIR median, mean, 5th and 95th percentiles per arm, year and variable, including cdr minus zec and cdr200 minus zec |
+| `fair_v160_flat10mip_stochoff_percfg.csv` | FaIR per configuration: T100yr, airborne fraction, ZEC50, ZEC90, peak years, crossing years, year-199 differences, cdr200 minus zec in years 240-260 and the last year, seed |
+| `fair_v160_flat10mip_stochposterior_*` | The same with the posterior's stochastic setting (cdr200 minus zec medians within 0.0004 °C and 0.03 ppm of the deterministic run in every year from 199) |
+| `fig_flat10mip_cdr200_carbotope_vs_fair.png` | Six-panel comparison, zec vs cdr200 |
+| `fig_flat10mip_cdr_carbotope_vs_fair.png` | Six-panel comparison, zec vs the protocol's cdr (renamed from `fig_flat10mip_carbotope_vs_fair.png`; panel f's count is now configurations below zero in year 199, 421 of 841) |
 
 Drivers: `calibration/diag_flat10mip.R` (CarboTope; gates G1-G5), `FaIRtoFrEDI/scripts/run_fair_flat10mip_for_ccx.py`
 (FaIR; gates G1-G4), `calibration/fig_flat10mip.R` (figure). Every gate was mutation-tested, and both drivers
