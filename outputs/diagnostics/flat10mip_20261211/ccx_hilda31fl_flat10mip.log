@@ -1,0 +1,24 @@
+calibration/diag_flat10mip.R | commit 2f5e857b | canonical hilda31fl (refit_20261023_hilda31fl_flask_hilda_csl3v0kaidgbemwtcf) | 2026-12-11 14:58
+protocol Sanderson et al. 2025, GMD 18, 5699 (flat10MIP): 10 GtC/yr to t = 100; zec 0 after; cdr ramp -0.2 GtC/yr/yr to -10, zero from t = 300; NH share 0.50
+G4 cumulative emissions: zec 1000 at t=100; cdr 1250 at 150, 1000 at 200, -1.13687e-13 at 300 (max |error| 2.3e-13)
+G1 control: annual-mean CO2 276.8800 ppm, max relative drift 7.2e-11 over 320 yr (bound 1e-10)
+  flat10  150 yr | climate loop 6 passes, last |dT| 3.9e-08 K | G2 conservation 1.6e-15 relative
+  zec     320 yr | climate loop 6 passes, last |dT| 3.6e-07 K | G2 conservation 9.1e-16 relative
+  cdr     320 yr | climate loop 6 passes, last |dT| 4.9e-07 K | G2 conservation 3.3e-15 relative
+G3 causality: zec and cdr equal flat10 before t = 100 to 0.0e+00 ppm (bound 1e-06); G5 all loops converged
+NOTE: cdr leaves the 278-1797 ppm CO2->forcing fit range (forcing extrapolated): below in years 255-319 (min 212 ppm) 
+
+=== annual means (year n = mean over t in [n, n+1)) ===
+  year  99 | cum emis zec  1000 cdr  1000 GtC | CO2 zec  467.4 cdr  467.4 ppm (cdr-zec   +0.0) | GMST zec 1.450 cdr 1.450 K (cdr-zec +0.000)
+  year 149 | cum emis zec  1000 cdr  1250 GtC | CO2 zec  425.1 cdr  483.2 ppm (cdr-zec  +58.1) | GMST zec 1.433 cdr 1.791 K (cdr-zec +0.358)
+  year 189 | cum emis zec  1000 cdr  1090 GtC | CO2 zec  410.7 cdr  412.6 ppm (cdr-zec   +2.0) | GMST zec 1.420 cdr 1.553 K (cdr-zec +0.133)
+  year 199 | cum emis zec  1000 cdr  1000 GtC | CO2 zec  407.7 cdr  386.3 ppm (cdr-zec  -21.5) | GMST zec 1.416 cdr 1.416 K (cdr-zec -0.000)
+  year 249 | cum emis zec  1000 cdr   500 GtC | CO2 zec  395.4 cdr  281.8 ppm (cdr-zec -113.6) | GMST zec 1.394 cdr 0.618 K (cdr-zec -0.776)
+  year 299 | cum emis zec  1000 cdr    -0 GtC | CO2 zec  386.0 cdr  212.4 ppm (cdr-zec -173.6) | GMST zec 1.363 cdr -0.198 K (cdr-zec -1.562)
+  year 319 | cum emis zec  1000 cdr    -0 GtC | CO2 zec  382.8 cdr  233.3 ppm (cdr-zec -149.5) | GMST zec 1.350 cdr -0.151 K (cdr-zec -1.500)
+
+cdr falls below zec: CO2 at t = 190.4, GMST at t = 199.5 (cumulative emissions equal at t = 200)
+cdr peak: CO2 492.5 ppm in year 129; GMST 1.791 K in year 149 (net zero at t = 150)
+flat10: T100yr (years 91-110, sec. 3) 1.457 K; airborne fraction at t = 100 0.405
+ZEC50 (zec years 140-160 minus T100yr) -0.024 K; ZEC90 (180-200) -0.037 K
+gates G1-G5 passed; wrote outputs/diagnostics/flat10mip_20261211/ccx_hilda31fl_flat10mip.csv | 0.1 min

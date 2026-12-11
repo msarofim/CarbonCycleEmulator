@@ -1,0 +1,21 @@
+FaIRtoFrEDI/scripts/run_fair_flat10mip_for_ccx.py @ ddb37d5; FaIR 2.2.4 (fair 2.2.4, calib 1.6.0), 841 configs; stochastic off; Sanderson et al. 2025, GMD 18, 5699 (flat10MIP); 2026-12-11 14:58
+stochastic_run in force: [False]
+G1 control: max |CO2 - baseline| 0.0e+00 ppm; max |ERF| of every species but Ozone 0.0e+00; Ozone (EESC baseline rounding) 4.4e-08 W/m2; max |T| 3.9e-08 K
+G2 emissions: cumulative CO2 FFI on protocol (max error 1.6e-12 GtC); AFOLU 0; other species at baseline
+G3 causality: zec and cdr equal flat10 bit-identically at every timebound <= 100
+G4 FaIR cumulative_emissions at t = 200: zec = cdr = 1000 GtC to 1.3e-12
+
+median [p5, p95] over 841 configs (paired against the control):
+  flat10 T100yr 1.416 [1.046, 2.019] K; airborne fraction at t = 100 0.407 [0.391, 0.431]
+  ZEC50 -0.020 [-0.131, 0.204] K; ZEC90 -0.029 [-0.201, 0.292] K
+  year  99: dCO2 zec  191.1 cdr  191.1 ppm (cdr-zec 0.000 [0.000, 0.000]); GMST zec 1.410 cdr 1.410 K (cdr-zec 0.000 [0.000, 0.000])
+  year 149: dCO2 zec  153.8 cdr  211.4 ppm (cdr-zec 57.591 [49.336, 67.130]); GMST zec 1.389 cdr 1.723 K (cdr-zec 0.335 [0.241, 0.493])
+  year 189: dCO2 zec  141.7 cdr  146.0 ppm (cdr-zec 4.210 [1.834, 6.774]); GMST zec 1.372 cdr 1.501 K (cdr-zec 0.122 [0.067, 0.262])
+  year 199: dCO2 zec  139.2 cdr  120.9 ppm (cdr-zec -18.293 [-21.181, -16.934]); GMST zec 1.373 cdr 1.375 K (cdr-zec -0.000 [-0.046, 0.101])
+  year 249: dCO2 zec  128.9 cdr   17.7 ppm (cdr-zec -110.293 [-125.576, -102.377]); GMST zec 1.362 cdr 0.630 K (cdr-zec -0.719 [-1.000, -0.539])
+  year 299: dCO2 zec  121.3 cdr  -54.2 ppm (cdr-zec -174.747 [-191.161, -165.901]); GMST zec 1.354 cdr -0.126 K (cdr-zec -1.480 [-2.132, -1.108])
+  cdr falls below zec, CO2: t = 191.424 [190.469, 192.310] (841 of 841 configs cross in the run; 841 before t = 200)
+  cdr falls below zec, GMST: t = 199.483 [195.923, 205.411] (841 of 841 configs cross in the run; 477 before t = 200)
+  cdr peak-warming year 149.000 [138.000, 163.000] (net zero at t = 150)
+  corr(ZEC50, cdr-zec GMST at year 199) = 0.928
+gates G1-G4 passed; wrote fair_v160_flat10mip_stochoff_summary.csv, fair_v160_flat10mip_stochoff_percfg.csv | 30 s
