@@ -62,7 +62,7 @@ CHANGELOG 2026-11-15 (f)–(i), 2026-11-21 (a), 2026-12-02 (a). Nothing is uncom
    Claude app is open; otherwise at next launch.
 2. **Visit-log limit.** `read_visit_log.R` reads only the first and last 1,500 lines of a revision's log. Revision
    `01a1e15d`'s channel was 1,535 lines on 12-02 and grows ~250 a week, so its middle becomes unreadable around
-   mid-January. A read and a dated private copy before then, or before the January publish, keeps the record. An old
+   mid-January. (Corrected 12-18: 2,872 lines, 578 a week, limit about 12-20; copy saved, CHANGELOG 12-18 a.) A read and a dated private copy before then, or before the January publish, keeps the record. An old
    revision's channel stays readable after a publish (checked 11-15 i, first 15 minutes).
 3. **B13** (group B): open; Marcus asked what option (b) takes, answered in the sheet. Build nothing until he decides.
 4. **Refit list** (`notes/next_refit_candidates.md`): (1) a wider `hs_asx_frac` prior, (2) refresh the pins, (3) ENSO

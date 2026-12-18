@@ -22,6 +22,8 @@ app's own host (CHANGELOG 2026-11-11 a), so a Substack arrival cannot be told fr
 - Keep it out of shared links: `app_link_keep()` (`app/R/links.R`) must drop `src` from the address bar, so a reader's
   copied link does not carry the tag onward. Test that, as `test-app-session-log.R` does for the referrer input.
 - `outputs/diagnostics/usage_20261104/read_visit_log.R`: add the `src` column to `visits.csv` and the printed table.
+- Same file, found 2026-12-18, to confirm with Marcus: the phone tab menu `ccx-tab-select` is counted as a control
+  change (one per tab switch). Exclude it where `APP_LINK_TAB_INPUT` and `APP_SESSION_REF_INPUT` are excluded.
 - Tests first, then the fix, then a mutant in a mutation script (the repo's habit); full suite in a frozen worktree;
   bundle; serve locally and confirm a `?src=substack` visit writes `"src":"substack"`. Recipe: batch A handoff
   (`notes/handoff_2026-11-11_minor_issues_batch_a.md` §3) and `notes/handoff_2026-11-15_group_b_bundle.md` §4.
@@ -36,8 +38,10 @@ app's own host (CHANGELOG 2026-11-11 a), so a Substack arrival cannot be told fr
 3. Whether the app's Under the hood text should mention the anonymous visit log (open since 11-02 a; his wording).
 
 **Before he publishes:** save the live revision's log (`read_visit_log.R` into
-`~/ccx_frozen/usage_logs/rev_<id>_read_<date>/`). Revision `01a1e15d`'s channel passes the 3,000-line readable limit
-around mid-January (CHANGELOG 2026-12-02 a); a publish starts a new channel.
+`~/ccx_frozen/usage_logs/rev_<id>_read_<date>/`). Corrected 2026-12-18: revision `01a1e15d`'s channel passes the
+3,000-line readable limit about 12-20, not mid-January (it grows 578 lines a week since 12-02). The copy
+`rev_01a1e15d_read_20261218` holds everything to 12-18 07:02 EST; a later read joins onto it only while fewer than 1,500
+lines have been added, until about 01-05 at that rate. A publish starts a new channel.
 
 ## Job 1: can the live app take the post's first hour?
 
